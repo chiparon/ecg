@@ -38,6 +38,8 @@ __pycache__/
 /signed_control_mechanism/tables/full/input_validation.csv
 /signed_control_mechanism/tables/full/subspace_diagnostics_per_record.csv
 
-# Rebuttal ablation prediction caches and private drafting notes stay local
+# Rebuttal ablation prediction caches, checkpoints, and private drafting notes stay local
 /rebuttal_ablation/predictions/
 /rebuttal_ablation/FINAL_REBUTTAL_DRAFTS.md
+/rebuttal_ablation/inceptiontime/checkpoints/
+/rebuttal_ablation/inceptiontime/predictions/

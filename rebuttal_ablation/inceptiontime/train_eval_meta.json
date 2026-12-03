@@ -1,0 +1,33 @@
+{
+  "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "torch_version": "2.5.1+cu121",
+  "numpy_version": "2.2.6",
+  "architecture": "InceptionTime1D (6 modules, 32 filters/branch, kernels 39/19/9, residual every 3)",
+  "scale_mv": 0.2254905871835822,
+  "train_summary": {
+    "17": {
+      "parameter_count": 457605,
+      "best_epoch": 9,
+      "best_val_macro_auroc": 0.9264473777959588,
+      "train_seconds": 707.0792275998974
+    },
+    "29": {
+      "parameter_count": 457605,
+      "best_epoch": 16,
+      "best_val_macro_auroc": 0.9271241006876428,
+      "train_seconds": 696.1347487000749
+    },
+    "43": {
+      "parameter_count": 457605,
+      "best_epoch": 12,
+      "best_val_macro_auroc": 0.928958544970898,
+      "train_seconds": 695.5853322000476
+    }
+  },
+  "clean_test_macro_auroc_pct": {
+    "17": 92.61686155154477,
+    "29": 92.25019434001102,
+    "43": 92.64804374502084
+  },
+  "total_elapsed_seconds": 2421.55616919999
+}

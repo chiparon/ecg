@@ -56,3 +56,28 @@ Isolated post-submission ablation addressing Reviewer B272 (*"does not show abla
 1. **A1 (precordial-only commuting sign flips)** tests cross-lead sign changes within V1–V6 while holding all original invariants and both total and projected SNR matched to `E` (`q < 1e-15`). It yields smaller contrasts: `+0.116 pp` for ResNet (mixed seed signs) and `−0.171 pp` for TCN (all three seeds negative). Because limb–limb signs are unchanged in A1, A1 does not partition the original `−1.613 / −1.319 pp` gap into additive causal shares.
 2. **A2 (projected-SNR rescaling of the original controls)** reverses the mean contrasts to `+2.837 pp` for ResNet and `+0.467 pp` for TCN (with TCN seed 43 remaining negative at `−0.107 pp`), while necessarily altering total SNR, per-lead RMS, and spectral power. It therefore does not identify a single causal component, but establishes that **matching projected SNR alone also fails to yield identical robustness outcomes**.
 3. Together, A1 and A2 show that **matching either total SNR or projected SNR alone still permits different robustness outcomes; reproducible ECG stress tests must specify perturbation structure alongside exposure quantities.**
+
+---
+
+## 5. Third-Architecture Replication: InceptionTime (3 Seeds, Post-Submission Verification)
+
+To address reviewer concerns regarding narrow architectural scope (two compact models), we replicated the exact Phase-1 clean-only training protocol and 0-dB evaluation grid on a third, substantially stronger standard ECG architecture: **6-module 1D InceptionTime** ([`inceptiontime/train_and_eval.py`](inceptiontime/train_and_eval.py), [`inceptiontime/analyse_inceptiontime.py`](inceptiontime/analyse_inceptiontime.py)).
+
+- **Topology:** 6 `InceptionModule1D` blocks (`457,605` parameters), 32 bottleneck/branch filters, parallel odd kernels `39 / 19 / 9` + `MaxPool1d(3)→1×1` branch (128 concatenated channels), residual shortcuts every 3 modules, global average pooling, linear `128→5` logits.
+- **Protocol parity:** Exact frozen PTB-XL patient-disjoint splits (`train/val/test` SHA-256 verified against `overnight_supplements_v2/third_architecture/gate0_manifest.json`; test waveforms/labels verified bit-identical to `clean.npy`/`cohort.npz`), exact global training RMS divisor (`0.2254905872 mV`), deterministic FP32 CUDA, `AdamW(lr=1e-3, wd=1e-4)`, batch size `128`, `25` epochs, best clean-validation macro-AUROC checkpoint selection, seeds `17, 29, 43`, and the exact same 6 noise bases (`8128, 101, 202, 303, 404, 505`) and 2,000 shared patient-cluster bootstrap draws.
+
+### InceptionTime Results at 0 dB ([`inceptiontime_results.json`](inceptiontime/inceptiontime_results.json))
+
+- **Clean test macro-AUROC (%):** **`92.505 ± 0.221`** (`seed 17: 92.617`, `seed 29: 92.250`, `seed 43: 92.648`) — higher clean performance than both ResNet (`90.783%`) and TCN (`91.886%`).
+- **0 dB `E` absolute macro-AUROC (%):** `82.168 ± 2.184`.
+- **Classwise 0 dB `E − S` (pp):** NORM `−2.040`, MI `−2.172`, STTC `−3.297`, CD `−2.489`, HYP `−1.240` (**all 5 classes negative**).
+
+| Contrast (InceptionTime, 0 dB) | Mean (pp) | 95% Patient CI (pp) | Seed SD (pp) | Individual Seeds (`17 / 29 / 43`) |
+|---|---:|---|---:|---|
+| **Original `E − S`** (5 modes, matched $\mathrm{SNR}_T$) | **−2.247** | **[−2.441, −2.040]** | **1.018** | −2.224 / −3.277 / −1.242 |
+| **Original `E − I`** (matched $\mathrm{SNR}_T$) | **−2.272** | **[−2.472, −2.075]** | **0.637** | −2.036 / −2.992 / −1.786 |
+| **A1 `E − S_prec`** (10 precordial modes, matched $\mathrm{SNR}_T$ & $\mathrm{SNR}_P$) | **−0.208** | **[−0.271, −0.142]** | **0.237** | −0.459 / +0.012 / −0.176 |
+| **A2 `E − S_eqP`** (5 modes, matched $\mathrm{SNR}_P$; relaxes $\mathrm{SNR}_T$/RMS) | **+2.176** | **[+1.926, +2.413]** | **0.555** | +2.219 / +1.601 / +2.708 |
+| **A2 `E − I_eqP`** (matched $\mathrm{SNR}_P$; relaxes $\mathrm{SNR}_T$/RMS) | **+1.350** | **[+1.143, +1.552]** | **0.120** | +1.488 / +1.284 / +1.277 |
+
+Every core empirical pattern—negative 0-dB `E − S` across all seeds and all five diagnostic superclasses, sharp shrinkage under subspace-preserving precordial flips (A1), and mean reversal under projected-SNR rescaling (A2)—replicates directly on the stronger multi-scale InceptionTime architecture.
